@@ -4,17 +4,19 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class CreateEmployeesTable extends Migration
+class CreateHabitsTable extends Migration
 {
-  
+    /**
+     * Run the migrations.
+     *
+     * @return void
+     */
     public function up()
     {
-        Schema::create('employees', function (Blueprint $table) {
+        Schema::create('habits', function (Blueprint $table) {
             $table->id();
-            $table->string('name');
-            $table->string('position');
-            $table->date('joining_date');
-            $table->enum('status', ['active', 'inactive'])->default('active');
+            $table->date('date')->unique();
+            $table->boolean('done')->default(false);
             $table->timestamps();
         });
     }
@@ -26,6 +28,6 @@ class CreateEmployeesTable extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('employees');
+        Schema::dropIfExists('habits');
     }
 }

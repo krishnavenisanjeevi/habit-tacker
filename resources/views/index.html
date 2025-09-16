@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>Habit Tracker</title>
+    <!-- React + Babel via CDN -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/babel-standalone@6/babel.min.js"></script>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        text-align: center;
+        margin-top: 50px;
+      }
+      .days {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        margin: 20px 0;
+      }
+      .day {
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+        background: #ddd;
+        font-size: 14px;
+      }
+      .done {
+        background: #4caf50;
+        color: white;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+      function App() {
+        const [habits, setHabits] = React.useState(() => {
+          // Load from localStorage if exists
+          const saved = localStorage.getItem("habits");
+          return saved ? JSON.parse(saved) : {};
+        });
+
+        // Save to localStorage whenever habits update
+        React.useEffect(() => {
+          localStorage.setItem("habits", JSON.stringify(habits));
+        }, [habits]);
+
+        const today = new Date().toISOString().split("T")[0];
+
+        // Mark Done for today
+        function markDone() {
+          setHabits({ ...habits, [today]: true });
+        }
+
+        // Reset history
+        function reset() {
+          setHabits({});
+        }
+
+        // Generate last 7 days
+        function getLast7Days() {
+          const days = [];
+          for (let i = 6; i >= 0; i--) {
+            const d = new Date();
+            d.setDate(d.getDate() - i);
+            const key = d.toISOString().split("T")[0];
+            days.push({ date: key, done: habits[key] || false });
+          }
+          return days;
+        }
+
+        // Calculate streak
+        function calculateStreak() {
+          let streak = 0;
+          const days = getLast7Days().reverse();
+          for (let day of days) {
+            if (day.done) {
+              streak++;
+            } else {
+              if (day.date === today) continue; // allow today to be empty
+              break;
+            }
+          }
+          return streak;
+        }
+
+        const last7Days = getLast7Days();
+        const streak = calculateStreak();
+
+        return (
+          <div>
+            <h1>Drink Water Habit</h1>
+            <p>Current Streak: {streak} days</p>
+
+            <div className="days">
+              {last7Days.map((day, idx) => (
+                <div key={idx} className={`day ${day.done ? "done" : ""}`}>
+                  {new Date(day.date).getDate()}
+                </div>
+              ))}
+            </div>
+
+            <button onClick={markDone}>Mark Done</button>
+            <button onClick={reset} style={{ marginLeft: "10px" }}>
+              Reset
+            </button>
+          </div>
+        );
+      }
+
+      ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+    </script>
+  </body>
+</html>
